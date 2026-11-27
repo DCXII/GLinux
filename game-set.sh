@@ -146,6 +146,9 @@ EOF
 
 chmod +x "$LAUNCHER"
 
+# Also copy the launcher into the GLinux project for version control
+cp "$LAUNCHER" "$HOME/OB/GLinux/${GAME_NAME}.sh"
+
 echo
 echo "=================================="
 echo "GAME INSTALLED"
