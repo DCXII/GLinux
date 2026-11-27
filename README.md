@@ -31,6 +31,9 @@ This repository provides scripts to install Windows games packaged as ZIP archiv
 4. **Launch the game**
    ```bash
    $HOME/<Game Name>.sh
+   ```
+   or
+   ```
    ~/<Game Name>.sh
    ```
    The launcher sets up a Wine prefix, enables DXVK HUD, and runs the selected executable with `prime-run` (for Nvidia Optimus setups) or directly with `wine`.
