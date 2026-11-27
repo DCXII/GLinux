@@ -1,7 +1,8 @@
+# GLinux Game Installer
 
-This repository provides a convenient way to install Windows games packaged as ZIP archives on Linux using Wine. It includes:
+This repository provides scripts to install Windows games packaged as ZIP archives on Linux using Wine. It includes:
 
-- **`game-set.sh`** – extracts the ZIP, finds the Windows executable, creates a Wine launcher, and now automatically ensures the `unzip` utility is installed for your distribution.
+- **`game-set.sh`** – extracts the ZIP, finds the Windows executable, creates a launcher script in your home directory, and copies that launcher into the `GLinux` project for version control. It also ensures the `unzip` utility is installed for your distribution.
 - **`install.sh`** – a wrapper that detects your Linux distribution and runs the appropriate installer script.
 - **Distribution‑specific installer scripts** (`install-debian.sh`, `install-fedora.sh`, `install-arch.sh`, `install-opensuse.sh`, `install-alpine.sh`) that install `unzip` via the native package manager.
 
@@ -24,21 +25,18 @@ This repository provides a convenient way to install Windows games packaged as Z
    ./game-set.sh /path/to/game.zip "Game Name"
    ```
    - If you omit the arguments, the script will prompt you for the ZIP file path and the desired game name.
-   - The script extracts the archive into `~/Games/<Game Name>` and creates a launcher script at `~/Games/<Game Name>.sh`.
+   - The script extracts the archive into `~/Games/<Game Name>` and creates a launcher script at `$HOME/<Game Name>.sh`.
+   - The launcher is also copied to `$HOME/OB/GLinux/<Game Name>.sh` for version control.
 
 4. **Launch the game**
    ```bash
-   ~/Games/<Game Name>.sh
+   $HOME/<Game Name>.sh
    ```
    The launcher sets up a Wine prefix, enables DXVK HUD, and runs the selected executable with `prime-run` (for Nvidia Optimus setups) or directly with `wine`.
 
 ## How the `unzip` Installation Works
 
-The original `game-set.sh` contained a hard‑coded Arch‑specific command:
-```bash
-sudo pacman -S unzip
-```
-This has been replaced with a distro‑aware block:
+If `unzip` is missing, the script sources `/etc/os-release` to determine the distribution ID (`$ID`) and calls the matching installer script:
 ```bash
 if ! command -v unzip > /dev/null 2>&1; then
     echo "unzip not found, installing..."
@@ -57,7 +55,6 @@ if ! command -v unzip > /dev/null 2>&1; then
     fi
 fi
 ```
-If `unzip` is missing, the script sources `/etc/os-release` to determine the distribution ID (`$ID`) and calls the matching installer script.
 
 ## Adding Support for New Distributions
 
@@ -72,7 +69,3 @@ To add a new distro:
 
 ## License
 This collection of scripts is released under the MIT License. Feel free to modify and redistribute.
-
----
-
-

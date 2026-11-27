@@ -1,5 +1,4 @@
-
-
+#!/usr/bin/env bash
 set -e
 
 GAMES_DIR="$HOME/Games"
@@ -19,11 +18,12 @@ if [[ -z "$GAME_NAME" ]]; then
     read -rp "Game name: " GAME_NAME
 fi
 
-ZIP_FILE="${ZIP_FILE/#\~/$HOZIP_FILE="${ZIP_FILE%\"}"
+# Expand tilde to home directory and strip surrounding quotes if present
+ZIP_FILE="${ZIP_FILE/#\~/$HOME}"
+ZIP_FILE="${ZIP_FILE%\"}"
 ZIP_FILE="${ZIP_FILE#\"}"
-ZIP_FILE="${ZIP_FILE%\'}"
-ZIP_FILE="${ZIP_FILE#\'}"
-ZIP_FILE="${ZIP_FILE/#\~/$HOME}"ME}"
+ZIP_FILE="${ZIP_FILE%'}"
+ZIP_FILE="${ZIP_FILE#'}"
 
 if [[ ! -f "$ZIP_FILE" ]]; then
     echo "Error: ZIP file not found."
@@ -39,7 +39,7 @@ if ! command -v unzip > /dev/null 2>&1; then
                 "$(dirname "$0")/install-debian.sh"
                 ;;
             fedora|rhel|centos)
-                "$(dirname "$0")/install-fedora.sh"
+                "$(dirname "$0")/install-fedor a.sh"
                 ;;
             arch|manjaro)
                 "$(dirname "$0")/install-arch.sh"
@@ -77,17 +77,14 @@ echo
 echo "Extracting game..."
 python - "$ZIP_FILE" "$GAME_DIR" <<'PY'
 import sys, zipfile, pathlib
-
 archive = pathlib.Path(sys.argv[1])
 destination = pathlib.Path(sys.argv[2]).resolve()
-
 with zipfile.ZipFile(archive) as z:
     for item in z.infolist():
         target = (destination / item.filename).resolve()
         if not target.is_relative_to(destination):
             raise SystemExit(f"Unsafe ZIP path blocked: {item.filename}")
     z.extractall(destination)
-
 print("Extraction complete.")
 PY
 
@@ -121,8 +118,7 @@ done
 echo
 read -rp "Select executable number: " CHOICE
 
-if ! [[ "$CHOICE" =~ ^[0-9]+$ ]] || \
-   (( CHOICE < 1 || CHOICE > ${#EXES[@]} )); then
+if ! [[ "$CHOICE" =~ ^[0-9]+$ ]] || (( CHOICE < 1 || CHOICE > ${#EXES[@]} )); then
     echo "Invalid selection."
     exit 1
 fi
@@ -132,15 +128,11 @@ GAME_EXE="${EXES[$((CHOICE-1))]#"$GAME_DIR"/}"
 LAUNCHER="$HOME/$GAME_NAME.sh"
 
 cat > "$LAUNCHER" <<EOF
-
 GAME_DIR="\$HOME/Games/$GAME_NAME"
 GAME_EXE="$GAME_EXE"
-
 export WINEPREFIX="\$HOME/.wine"
 export DXVK_HUD=1
-
 cd "\$GAME_DIR" || exit 1
-
 prime-run wine "\$GAME_EXE"
 EOF
 
@@ -157,8 +149,8 @@ echo "Game:        $GAME_NAME"
 echo "Directory:   $GAME_DIR"
 echo "Executable:  $GAME_EXE"
 echo "Launcher:    $LAUNCHER"
+
 echo
 echo "To launch the game:"
 echo "\"$LAUNCHER\""
 echo "=================================="
-
